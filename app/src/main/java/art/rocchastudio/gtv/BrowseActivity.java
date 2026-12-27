@@ -215,7 +215,7 @@ public class BrowseActivity extends Activity {
         Cards[] categories = new Cards[1];
         categories[0] = new Cards(Cards.Style.CATEGORY, (category, pos) -> {
             categories[0].selected = category.id;
-            categories[0].notifyDataSetChanged();
+            categories[0].notifyItemRangeChanged(0, categories[0].getItemCount());
             shown.set(new ArrayList<>());
             String action = kind.equals(Item.SERIES) ? "get_series" : "get_" + type + "_streams";
             load(() -> {

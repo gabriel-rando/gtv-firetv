@@ -33,7 +33,10 @@ final class Cards extends RecyclerView.Adapter<Cards.Holder> {
     Cards(Style style, Click click) {
         this.style = style;
         this.click = click;
+        setHasStableIds(true);
     }
+
+    @Override public long getItemId(int position) { return position; }
 
     void set(List<Item> list) {
         items.clear();
