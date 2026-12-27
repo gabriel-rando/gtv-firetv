@@ -18,6 +18,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".BrowseActivity" />
+        <activity android:name=".DetailActivity" />
         <activity android:name=".PlayerActivity"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
             android:screenOrientation="landscape" />

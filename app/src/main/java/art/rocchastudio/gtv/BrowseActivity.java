@@ -3,44 +3,36 @@ package art.rocchastudio.gtv;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.Editable;
 import android.text.InputType;
-import android.text.TextWatcher;
+import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
+import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.ListView;
+import android.widget.ScrollView;
 import android.widget.TextView;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
-import java.util.Iterator;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import org.json.JSONArray;
-import org.json.JSONObject;
+import java.util.PriorityQueue;
 
-/** Abas no topo, categorias à esquerda, conteúdo à direita. */
+/** Menu no topo: Início, Canais, Filmes, Séries, Buscar. */
 public class BrowseActivity extends Activity {
-    static final class Item {
-        final String id, name, ext;
-        Item(String id, String name, String ext) { this.id = id; this.name = name; this.ext = ext; }
-        @Override public String toString() { return name; }
-    }
-
-    private static final String LIVE = "live", MOVIE = "movie", SERIES = "series";
-
     private Xtream x;
-    private String tab = LIVE;
-    private ArrayAdapter<Item> categories, items;
-    private final List<Item> allItems = new ArrayList<>();
-    private ListView categoryList, itemList;
+    private FrameLayout content;
     private TextView status;
-    private EditText search;
-    private int request;           // descarta respostas antigas
-    private boolean inEpisodes;
-    private String lastCategory;
+    private String tab = "";
+    private int request;                       // descarta respostas antigas
+    private final List<Button> tabs = new ArrayList<>();
+    private Button currentTab;
+    private LinearLayout mine;                 // Continuar assistindo + Minha lista
+    private List<Item> recentMovies, topMovies, recentSeries;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -50,15 +42,23 @@ public class BrowseActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        int pad = Ui.dp(this, 20);
-        root.setPadding(pad, pad, pad, pad);
+        root.setPadding(Ui.dp(this, 36), Ui.dp(this, 20), Ui.dp(this, 36), Ui.dp(this, 12));
 
         LinearLayout bar = new LinearLayout(this);
-        addTab(bar, "Canais", LIVE);
-        addTab(bar, "Filmes", MOVIE);
-        addTab(bar, "Séries", SERIES);
-        search = Ui.input(this, "Buscar nesta categoria", InputType.TYPE_CLASS_TEXT);
-        bar.addView(search, new LinearLayout.LayoutParams(0, -2, 1));
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        TextView brand = Ui.text(this, "GTV+", 24);
+        brand.setTextColor(0xFF2D9CFF);
+        brand.setTypeface(null, android.graphics.Typeface.BOLD);
+        bar.addView(brand);
+        for (String name : new String[] {"Início", "Canais", "Filmes", "Séries", "Buscar"}) {
+            Button b = Ui.button(this, name);
+            b.setOnClickListener(v -> open(name, b));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            lp.leftMargin = Ui.dp(this, 8);
+            bar.addView(b, lp);
+            tabs.add(b);
+        }
+        bar.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
         Button account = Ui.button(this, "Conta");
         account.setOnClickListener(v -> logout());
         bar.addView(account);
@@ -66,180 +66,261 @@ public class BrowseActivity extends Activity {
 
         status = Ui.text(this, "", 14);
         root.addView(status);
-
-        LinearLayout columns = new LinearLayout(this);
-        categories = adapter();
-        items = adapter();
-        categoryList = new ListView(this);
-        categoryList.setAdapter(categories);
-        itemList = new ListView(this);
-        itemList.setAdapter(items);
-        columns.addView(categoryList, new LinearLayout.LayoutParams(0, -1, 1));
-        columns.addView(itemList, new LinearLayout.LayoutParams(0, -1, 2));
-        root.addView(columns, new LinearLayout.LayoutParams(-1, 0, 1));
+        content = new FrameLayout(this);
+        root.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
-
-        categoryList.setOnItemClickListener((p, v, pos, id) -> loadItems(categories.getItem(pos).id));
-        itemList.setOnItemClickListener((p, v, pos, id) -> choose(pos));
-        search.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
-            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { filter(); }
-            @Override public void afterTextChanged(Editable s) {}
-        });
-        loadCategories();
+        open("Início", tabs.get(0));
+        tabs.get(0).requestFocus();
     }
 
-    private ArrayAdapter<Item> adapter() {
-        return new ArrayAdapter<Item>(this, android.R.layout.simple_list_item_1, new ArrayList<>()) {
-            @Override public View getView(int pos, View reuse, ViewGroup parent) {
-                TextView t = (TextView) super.getView(pos, reuse, parent);
-                t.setTextSize(18);
-                return t;
-            }
-        };
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (mine != null && tab.equals("Início")) fillMine();
     }
 
-    private void addTab(LinearLayout bar, String label, String kind) {
-        Button b = Ui.button(this, label);
-        b.setOnClickListener(v -> { tab = kind; loadCategories(); });
-        bar.addView(b);
+    private void open(String name, Button button) {
+        tab = name;
+        currentTab = button;
+        request++;
+        status.setText("");
+        mine = null;
+        content.removeAllViews();
+        for (Button b : tabs) b.setSelected(b == button);
+        if (name.equals("Início")) home();
+        else if (name.equals("Buscar")) search();
+        else catalog(name.equals("Canais") ? Item.LIVE : name.equals("Filmes") ? Item.MOVIE : Item.SERIES);
     }
 
-    private interface Parser { List<Item> parse(String json) throws Exception; }
-    private interface Done { void accept(List<Item> list); }
+    private interface Job<T> { T run() throws Exception; }
+    private interface Done<T> { void accept(T result); }
 
-    private void fetch(String query, Parser parser, Done done) {
-        int mine = ++request;
+    private <T> void load(Job<T> job, Done<T> done) {
+        int id = ++request;
         status.setText("Carregando...");
         new Thread(() -> {
-            List<Item> list = null;
+            T result = null;
             try {
-                list = parser.parse(Xtream.get(x.api(query)));
+                result = job.run();
             } catch (Exception | OutOfMemoryError e) {
-                list = null;
+                android.util.Log.w("GTV", e);
             }
-            List<Item> result = list;
+            T value = result;
             runOnUiThread(() -> {
-                if (mine != request || isDestroyed()) return;
-                if (result == null) {
-                    status.setText("Falha ao carregar. Escolha a aba ou categoria para tentar de novo.");
+                if (id != request || isDestroyed()) return;
+                if (value == null) {
+                    status.setText("Falha ao carregar. Selecione o menu para tentar de novo.");
                     return;
                 }
-                status.setText(result.isEmpty() ? "Nada encontrado." : "");
-                done.accept(result);
+                status.setText("");
+                done.accept(value);
             });
         }).start();
     }
 
-    private static List<Item> parseList(String json, String idKey, String nameKey) throws Exception {
-        JSONArray a = new JSONArray(json);
-        List<Item> out = new ArrayList<>(a.length());
-        for (int i = 0; i < a.length(); i++) {
-            JSONObject o = a.getJSONObject(i);
-            out.add(new Item(o.optString(idKey), o.optString(nameKey), o.optString("container_extension", "mp4")));
-        }
+    // ---------- Início ----------
+
+    private void home() {
+        LinearLayout column = new LinearLayout(this);
+        column.setOrientation(LinearLayout.VERTICAL);
+        mine = new LinearLayout(this);
+        mine.setOrientation(LinearLayout.VERTICAL);
+        column.addView(mine);
+        LinearLayout catalog = new LinearLayout(this);
+        catalog.setOrientation(LinearLayout.VERTICAL);
+        column.addView(catalog);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.addView(column);
+        content.addView(scroll);
+        fillMine();
+
+        if (recentMovies != null) { fillCatalog(catalog); return; }
+        load(() -> {
+            PriorityQueue<Item> recent = queue(Comparator.comparingLong(i -> i.added));
+            PriorityQueue<Item> top = queue(Comparator.comparingDouble(i -> i.rating));
+            PriorityQueue<Item> series = queue(Comparator.comparingLong(i -> i.added));
+            x.each("&action=get_vod_streams", f -> {
+                Item i = Xtream.item(Item.MOVIE, f);
+                keep(recent, i, 24);
+                if (i.rating <= 10) keep(top, i, 10);
+            });
+            x.each("&action=get_series", f -> keep(series, Xtream.item(Item.SERIES, f), 24));
+            recentMovies = sorted(recent);
+            topMovies = sorted(top);
+            recentSeries = sorted(series);
+            return Boolean.TRUE;
+        }, ok -> fillCatalog(catalog));
+    }
+
+    private static PriorityQueue<Item> queue(Comparator<Item> order) {
+        return new PriorityQueue<>(32, order);
+    }
+
+    private static void keep(PriorityQueue<Item> q, Item i, int max) {
+        q.add(i);
+        if (q.size() > max) q.poll();
+    }
+
+    private static List<Item> sorted(PriorityQueue<Item> q) {
+        List<Item> out = new ArrayList<>();
+        while (!q.isEmpty()) out.add(0, q.poll());
         return out;
     }
 
-    private void loadCategories() {
-        inEpisodes = false;
-        categories.clear();
-        allItems.clear();
-        items.clear();
-        search.setText("");
-        String action = tab.equals(LIVE) ? "get_live_categories"
-                : tab.equals(MOVIE) ? "get_vod_categories" : "get_series_categories";
-        fetch("&action=" + action, j -> parseList(j, "category_id", "category_name"), list -> {
-            categories.addAll(list);
-            categoryList.requestFocus();
+    private void fillMine() {
+        boolean hadFocus = mine.hasFocus();
+        mine.removeAllViews();
+        row(mine, "Continuar assistindo", Store.list(this, "progress"));
+        row(mine, "Minha lista", Store.list(this, "favorites"));
+        if (hadFocus && currentTab != null) currentTab.requestFocus();
+    }
+
+    private void fillCatalog(LinearLayout into) {
+        row(into, "Filmes adicionados recentemente", recentMovies);
+        row(into, "Top 10 • mais bem avaliados", topMovies);
+        row(into, "Séries atualizadas", recentSeries);
+    }
+
+    private void row(LinearLayout into, String title, List<Item> items) {
+        if (items.isEmpty()) return;
+        TextView heading = Ui.text(this, title, 20);
+        heading.setTypeface(null, android.graphics.Typeface.BOLD);
+        into.addView(heading);
+        Cards cards = new Cards(Cards.Style.POSTER, (item, pos) -> details(item));
+        cards.set(items);
+        RecyclerView list = list(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false), cards);
+        list.setPadding(Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10));
+        into.addView(list, -1, Ui.dp(this, 244));
+    }
+
+    private RecyclerView list(RecyclerView.LayoutManager layout, Cards cards) {
+        RecyclerView r = new RecyclerView(this);
+        r.setLayoutManager(layout);
+        r.setAdapter(cards);
+        r.setItemAnimator(null);
+        r.setClipToPadding(false);
+        return r;
+    }
+
+    // ---------- Canais, Filmes, Séries ----------
+
+    private void catalog(String kind) {
+        String type = kind.equals(Item.MOVIE) ? "vod" : kind;
+        LinearLayout columns = new LinearLayout(this);
+        boolean live = kind.equals(Item.LIVE);
+        Cards items = new Cards(Cards.Style.CHANNEL, null);
+        Cards shown = new Cards(live ? Cards.Style.CHANNEL : Cards.Style.POSTER,
+                (item, pos) -> { if (live) play(items.items, pos); else details(item); });
+        Cards[] categories = new Cards[1];
+        categories[0] = new Cards(Cards.Style.CATEGORY, (category, pos) -> {
+            categories[0].selected = category.id;
+            categories[0].notifyDataSetChanged();
+            shown.set(new ArrayList<>());
+            String action = kind.equals(Item.SERIES) ? "get_series" : "get_" + type + "_streams";
+            load(() -> {
+                List<Item> out = new ArrayList<>();
+                x.each("&action=" + action + "&category_id=" + category.id, f -> out.add(Xtream.item(kind, f)));
+                return out;
+            }, out -> {
+                items.items.clear();
+                items.items.addAll(out);
+                shown.set(out);
+                if (out.isEmpty()) status.setText("Nada nesta categoria.");
+            });
         });
-    }
-
-    private void loadItems(String category) {
-        inEpisodes = false;
-        lastCategory = category;
-        String action = tab.equals(LIVE) ? "get_live_streams"
-                : tab.equals(MOVIE) ? "get_vod_streams" : "get_series";
-        String idKey = tab.equals(SERIES) ? "series_id" : "stream_id";
-        fetch("&action=" + action + "&category_id=" + category, j -> parseList(j, idKey, "name"), this::show);
-    }
-
-    private void loadEpisodes(Item series) {
-        fetch("&action=get_series_info&series_id=" + series.id, json -> {
-            JSONObject root = new JSONObject(json);
-            List<JSONArray> seasons = new ArrayList<>();
-            JSONObject byNumber = root.optJSONObject("episodes");
-            if (byNumber != null) {
-                List<String> keys = new ArrayList<>();
-                for (Iterator<String> it = byNumber.keys(); it.hasNext(); ) keys.add(it.next());
-                keys.sort((a, b) -> a.length() != b.length() ? a.length() - b.length() : a.compareTo(b));
-                for (String k : keys) seasons.add(byNumber.getJSONArray(k));
-            } else {
-                JSONArray arrays = root.getJSONArray("episodes");
-                for (int i = 0; i < arrays.length(); i++) seasons.add(arrays.getJSONArray(i));
-            }
-            List<Item> out = new ArrayList<>();
-            for (JSONArray season : seasons) {
-                for (int i = 0; i < season.length(); i++) {
-                    JSONObject e = season.getJSONObject(i);
-                    String label = "T" + e.optString("season", "?") + " E" + e.optString("episode_num", "?")
-                            + "  " + e.optString("title");
-                    out.add(new Item(e.optString("id"), label, e.optString("container_extension", "mp4")));
-                }
-            }
-            return out;
-        }, list -> {
-            inEpisodes = true;
-            search.setText("");
-            show(list);
-        });
-    }
-
-    private void show(List<Item> list) {
-        allItems.clear();
-        allItems.addAll(list);
-        filter();
-        itemList.requestFocus();
-    }
-
-    private void filter() {
-        String q = search.getText().toString().toLowerCase(Locale.ROOT);
-        List<Item> out = new ArrayList<>();
-        for (Item i : allItems) if (i.name.toLowerCase(Locale.ROOT).contains(q)) out.add(i);
-        items.clear();
-        items.addAll(out);
-    }
-
-    private void choose(int pos) {
-        Item item = items.getItem(pos);
-        if (tab.equals(SERIES) && !inEpisodes) { loadEpisodes(item); return; }
-
-        ArrayList<String> urls = new ArrayList<>(), names = new ArrayList<>();
-        // Canais e episódios viram uma fila para trocar sem voltar à lista.
-        int count = tab.equals(MOVIE) ? 1 : items.getCount();
-        for (int i = 0; i < count; i++) {
-            Item it = tab.equals(MOVIE) ? item : items.getItem(i);
-            urls.add(tab.equals(LIVE) ? x.stream(LIVE, it.id, "ts") : x.stream(tab, it.id, it.ext));
-            names.add(it.name);
+        columns.addView(list(new LinearLayoutManager(this), categories[0]),
+                new LinearLayout.LayoutParams(Ui.dp(this, 220), -1));
+        RecyclerView grid = list(live ? new LinearLayoutManager(this) : new GridLayoutManager(this, 5), shown);
+        grid.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
+        if (!live) {
+            grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                int span = Math.max(3, (r - l - Ui.dp(this, 20)) / Ui.dp(this, 130));
+                GridLayoutManager g = (GridLayoutManager) grid.getLayoutManager();
+                if (g.getSpanCount() != span) g.setSpanCount(span);
+            });
         }
-        int index = tab.equals(MOVIE) ? 0 : pos;
-        // Limita a fila: o Intent tem tamanho máximo.
-        int from = Math.max(0, index - 100), to = Math.min(urls.size(), index + 100);
-        startActivity(new Intent(this, PlayerActivity.class)
-                .putStringArrayListExtra("urls", new ArrayList<>(urls.subList(from, to)))
-                .putStringArrayListExtra("names", new ArrayList<>(names.subList(from, to)))
-                .putExtra("index", index - from)
-                .putExtra("live", tab.equals(LIVE)));
+        columns.addView(grid, new LinearLayout.LayoutParams(0, -1, 1));
+        content.addView(columns);
+
+        load(() -> {
+            List<Item> out = new ArrayList<>();
+            x.each("&action=get_" + type + "_categories", f -> {
+                Item c = new Item();
+                c.id = String.valueOf(f.get("category_id"));
+                c.name = String.valueOf(f.get("category_name"));
+                out.add(c);
+            });
+            return out;
+        }, categories[0]::set);
+    }
+
+    // ---------- Buscar ----------
+
+    private void search() {
+        LinearLayout column = new LinearLayout(this);
+        column.setOrientation(LinearLayout.VERTICAL);
+        EditText input = Ui.input(this, "Nome do filme, série ou canal", InputType.TYPE_CLASS_TEXT);
+        input.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        column.addView(input, -1, -2);
+        LinearLayout results = new LinearLayout(this);
+        results.setOrientation(LinearLayout.VERTICAL);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(results);
+        column.addView(scroll);
+        content.addView(column);
+        input.setOnEditorActionListener((v, action, event) -> {
+            if (event != null && event.getAction() != android.view.KeyEvent.ACTION_DOWN) return true;
+            String q = input.getText().toString().trim().toLowerCase(Locale.ROOT);
+            if (q.length() < 2) return true;
+            results.removeAllViews();
+            load(() -> {
+                List<List<Item>> found = new ArrayList<>();
+                String[][] sources = {{Item.MOVIE, "get_vod_streams"}, {Item.SERIES, "get_series"},
+                        {Item.LIVE, "get_live_streams"}};
+                for (String[] source : sources) {
+                    List<Item> out = new ArrayList<>();
+                    x.each("&action=" + source[1], f -> {
+                        Item i = Xtream.item(source[0], f);
+                        if (out.size() < 60 && i.name.toLowerCase(Locale.ROOT).contains(q)) out.add(i);
+                    });
+                    found.add(out);
+                }
+                return found;
+            }, found -> {
+                row(results, "Filmes", found.get(0));
+                row(results, "Séries", found.get(1));
+                row(results, "Canais", found.get(2));
+                if (results.getChildCount() == 0) status.setText("Nada encontrado.");
+            });
+            return true;
+        });
+        input.requestFocus();
+    }
+
+    // ---------- Navegação ----------
+
+    private void details(Item item) {
+        if (item.kind.equals(Item.LIVE)) {
+            List<Item> one = new ArrayList<>();
+            one.add(item);
+            play(one, 0);
+            return;
+        }
+        Intent i = new Intent(this, DetailActivity.class).putExtra("item", item.toJson());
+        if (item.kind.equals(Item.EPISODE)) i.putExtra("play", item.id);
+        startActivity(i);
+    }
+
+    private void play(List<Item> queue, int index) {
+        PlayerActivity.queue = new ArrayList<>(queue);
+        startActivity(new Intent(this, PlayerActivity.class).putExtra("index", index));
     }
 
     @Override
     public void onBackPressed() {
-        if (inEpisodes) {
-            // volta à lista de séries da categoria
-            loadItems(lastCategory);
-            return;
-        }
-        if (!categoryList.hasFocus()) categoryList.requestFocus();
+        if (content.hasFocus()) currentTab.requestFocus();
+        else if (!tab.equals("Início")) { open("Início", tabs.get(0)); tabs.get(0).requestFocus(); }
         else super.onBackPressed();
     }
 

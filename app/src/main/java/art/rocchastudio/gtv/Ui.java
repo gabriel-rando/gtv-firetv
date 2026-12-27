@@ -1,6 +1,10 @@
 package art.rocchastudio.gtv;
 
 import android.content.Context;
+import android.graphics.drawable.ColorDrawable;
+import android.view.View;
+import android.widget.ImageView;
+import com.bumptech.glide.Glide;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -49,5 +53,19 @@ final class Ui {
         b.setBackgroundResource(R.drawable.button);
         b.setStateListAnimator(null);
         return b;
+    }
+
+    /** Borda amarela e leve zoom no item selecionado pelo controle. */
+    static void focusable(View v, float scale) {
+        v.setFocusable(true);
+        v.setClickable(true);
+        v.setBackgroundResource(R.drawable.card);
+        v.setOnFocusChangeListener((view, focused) -> view.animate()
+                .scaleX(focused ? scale : 1f).scaleY(focused ? scale : 1f).setDuration(120).start());
+    }
+
+    static void image(ImageView view, String url) {
+        Glide.with(view).load(url == null || url.isEmpty() ? null : url)
+                .placeholder(new ColorDrawable(0xFF121A2E)).into(view);
     }
 }
