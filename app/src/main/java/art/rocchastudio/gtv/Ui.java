@@ -24,6 +24,19 @@ final class Ui {
         e.setHint(hint);
         e.setSingleLine(true);
         e.setInputType(type);
+        e.setTypeface(android.graphics.Typeface.DEFAULT);
+        e.setTextSize(18);
+        e.setTextColor(0xFFF2F5FA);
+        e.setHintTextColor(0xFF8290A8);
+        e.setBackgroundResource(R.drawable.field);
+        e.setPadding(dp(c, 14), dp(c, 10), dp(c, 14), dp(c, 10));
+        e.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int n) {}
+            @Override public void onTextChanged(CharSequence s, int a, int b, int n) {
+                e.setHint(s.length() == 0 ? hint : "");
+            }
+            @Override public void afterTextChanged(android.text.Editable s) {}
+        });
         return e;
     }
 
@@ -31,6 +44,10 @@ final class Ui {
         Button b = new Button(c);
         b.setText(s);
         b.setAllCaps(false);
+        b.setTextSize(16);
+        b.setTextColor(0xFFFFFFFF);
+        b.setBackgroundResource(R.drawable.button);
+        b.setStateListAnimator(null);
         return b;
     }
 }

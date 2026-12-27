@@ -24,15 +24,13 @@ public class LoginActivity extends Activity {
 
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setGravity(Gravity.CENTER_HORIZONTAL);
-        int pad = Ui.dp(this, 24);
-        box.setPadding(pad * 4, pad, pad * 4, pad);
+        box.setPadding(0, Ui.dp(this, 27), 0, Ui.dp(this, 27));
 
-        EditText server = Ui.input(this, "Servidor (http://endereco:porta)",
+        EditText server = Ui.input(this, "",
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        EditText user = Ui.input(this, "Usuário",
+        EditText user = Ui.input(this, "",
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
-        EditText pass = Ui.input(this, "Senha",
+        EditText pass = Ui.input(this, "",
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         if (saved != null) {
             server.setText(saved.server);
@@ -42,14 +40,22 @@ public class LoginActivity extends Activity {
         Button connect = Ui.button(this, "Conectar conta");
         TextView status = Ui.text(this, "", 16);
 
-        box.addView(Ui.text(this, "GTV+  •  Conecte sua conta", 28));
+        box.addView(Ui.text(this, "GTV+  •  Conecte sua conta", 26));
+        box.addView(Ui.text(this, "Servidor (endereço completo do provedor)", 14));
         box.addView(server, -1, -2);
+        box.addView(Ui.text(this, "Usuário", 14));
         box.addView(user, -1, -2);
+        box.addView(Ui.text(this, "Senha", 14));
         box.addView(pass, -1, -2);
-        box.addView(connect, -1, -2);
+        LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(-1, -2);
+        gap.topMargin = Ui.dp(this, 16);
+        box.addView(connect, gap);
         box.addView(status);
+        LinearLayout center = new LinearLayout(this);
+        center.setGravity(Gravity.CENTER_HORIZONTAL);
+        center.addView(box, Ui.dp(this, 560), -2);
         ScrollView scroll = new ScrollView(this);
-        scroll.addView(box);
+        scroll.addView(center);
         setContentView(scroll);
 
         connect.setOnClickListener(v -> {

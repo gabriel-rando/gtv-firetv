@@ -17,7 +17,7 @@ final class Xtream {
         String s = server.trim();
         if (!s.startsWith("http://") && !s.startsWith("https://")) s = "http://" + s;
         while (s.endsWith("/")) s = s.substring(0, s.length() - 1);
-        this.server = s;
+        this.server = s.replaceFirst("^(https?://[^/]+/.*):\\d+$", "$1");
         this.user = user.trim();
         this.pass = pass.trim();
     }
