@@ -17,4 +17,4 @@ jobs:
         with: { name: gtv-apk, path: gtv.apk }
       - name: Publicar link de download
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "v${{ github.run_number }}" gtv.apk --title "GTV+ build ${{ github.run_number }}" --notes "APK para Fire TV"
+        run: gh release create "v${{ github.run_number }}" gtv.apk --title "Randotv build ${{ github.run_number }}" --notes "APK para Fire TV"

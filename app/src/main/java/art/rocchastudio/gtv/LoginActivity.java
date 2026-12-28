@@ -40,7 +40,7 @@ public class LoginActivity extends Activity {
         Button connect = Ui.button(this, "Conectar conta");
         TextView status = Ui.text(this, "", 16);
 
-        box.addView(Ui.text(this, "GTV+  •  Conecte sua conta", 26));
+        box.addView(Ui.text(this, "Randotv  •  Conecte sua conta", 26));
         box.addView(Ui.text(this, "Servidor (endereço completo do provedor)", 14));
         box.addView(server, -1, -2);
         box.addView(Ui.text(this, "Usuário", 14));

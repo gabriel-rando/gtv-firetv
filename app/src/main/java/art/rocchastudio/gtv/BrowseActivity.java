@@ -46,7 +46,7 @@ public class BrowseActivity extends Activity {
 
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        TextView brand = Ui.text(this, "GTV+", 24);
+        TextView brand = Ui.text(this, "Randotv", 24);
         brand.setTextColor(0xFF2D9CFF);
         brand.setTypeface(null, android.graphics.Typeface.BOLD);
         bar.addView(brand);

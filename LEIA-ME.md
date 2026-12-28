@@ -1,4 +1,4 @@
-# GTV+ para Fire TV
+# Randotv para Fire TV
 
 APK: https://github.com/gabriel-rando/gtv-firetv/releases/latest/download/gtv.apk
 
