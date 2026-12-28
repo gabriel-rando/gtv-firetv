@@ -5,13 +5,13 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <application
         android:label="Randotv"
-        android:icon="@drawable/banner"
+        android:icon="@drawable/icon"
         android:banner="@drawable/banner"
         android:allowBackup="false"
         android:usesCleartextTraffic="true"
         android:theme="@style/App">
         <activity android:name=".LoginActivity" android:exported="true"
-            android:banner="@drawable/banner" android:icon="@drawable/banner">
+            android:banner="@drawable/banner" android:icon="@drawable/icon">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
