@@ -7,13 +7,13 @@ import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
@@ -31,6 +31,7 @@ public class BrowseActivity extends Activity {
     private int request;                       // descarta respostas antigas
     private final List<Button> tabs = new ArrayList<>();
     private Button currentTab;
+    private Shelves shelves;
     private LinearLayout mine;                 // Continuar assistindo + Minha lista
     private List<Item> recentMovies, topMovies, recentSeries;
 
@@ -87,11 +88,14 @@ public class BrowseActivity extends Activity {
         request++;
         status.setText("");
         mine = null;
+        if (shelves != null) shelves.close();
+        shelves = null;
         content.removeAllViews();
         for (Button b : tabs) b.setSelected(b == button);
         if (name.equals("Início")) home();
         else if (name.equals("Buscar")) search();
-        else catalog(name.equals("Canais") ? Item.LIVE : name.equals("Filmes") ? Item.MOVIE : Item.SERIES);
+        else if (name.equals("Canais")) channels();
+        else shelves(name.equals("Filmes") ? Item.MOVIE : Item.SERIES);
     }
 
     private interface Job<T> { T run() throws Exception; }
@@ -208,63 +212,75 @@ public class BrowseActivity extends Activity {
         return r;
     }
 
-    // ---------- Canais, Filmes, Séries ----------
+    // ---------- Filmes e Séries: fileiras por categoria ----------
 
-    private void catalog(String kind) {
+    private void shelves(String kind) {
         String type = kind.equals(Item.MOVIE) ? "vod" : kind;
+        RecyclerView rows = new RecyclerView(this);
+        rows.setLayoutManager(new Shelves.TopLayout(this));
+        rows.setItemAnimator(null);
+        rows.setFocusable(false);
+        rows.setClipToPadding(false);
+        rows.setPadding(0, 0, 0, Ui.dp(this, 120));
+        content.addView(rows);
+        load(() -> categories(type), list -> {
+            if (list.isEmpty()) { status.setText("Nenhuma categoria."); return; }
+            shelves = new Shelves(this, x, kind, list, (item, pos) -> details(item));
+            rows.setAdapter(shelves);
+            focusFirst(rows);
+        });
+    }
+
+    private List<Item> categories(String type) throws Exception {
+        List<Item> out = new ArrayList<>();
+        x.each("&action=get_" + type + "_categories", f -> {
+            Item c = new Item();
+            c.id = String.valueOf(f.get("category_id"));
+            c.name = String.valueOf(f.get("category_name"));
+            out.add(c);
+        });
+        return out;
+    }
+
+    /** Leva o controle do menu direto para o primeiro item carregado. */
+    private void focusFirst(RecyclerView list) {
+        list.postDelayed(() -> {
+            if (currentTab.hasFocus() && list.getChildCount() > 0) list.getChildAt(0).requestFocus();
+        }, 100);
+    }
+
+    // ---------- Canais ----------
+
+    private void channels() {
         LinearLayout columns = new LinearLayout(this);
-        boolean live = kind.equals(Item.LIVE);
-        Cards items = new Cards(Cards.Style.CHANNEL, null);
-        Cards shown = new Cards(live ? Cards.Style.CHANNEL : Cards.Style.POSTER,
-                (item, pos) -> { if (live) play(items.items, pos); else details(item); });
-        shown.loop = true;
-        Cards[] categories = new Cards[1];
-        categories[0] = new Cards(Cards.Style.CATEGORY, (category, pos) -> {
-            categories[0].selected = category.id;
-            categories[0].notifyItemRangeChanged(0, categories[0].getItemCount());
-            shown.set(new ArrayList<>());
-            String action = kind.equals(Item.SERIES) ? "get_series" : "get_" + type + "_streams";
+        Cards shown = new Cards(Cards.Style.CHANNEL, null);
+        List<Item> current = shown.items;
+        Cards channels = new Cards(Cards.Style.CHANNEL, (item, pos) -> play(current, pos));
+        channels.loop = true;
+        Cards[] names = new Cards[1];
+        names[0] = new Cards(Cards.Style.CATEGORY, (category, pos) -> {
+            names[0].selected = category.id;
+            names[0].notifyItemRangeChanged(0, names[0].getItemCount());
+            channels.set(new ArrayList<>());
+            current.clear();
             load(() -> {
                 List<Item> out = new ArrayList<>();
-                x.each("&action=" + action + "&category_id=" + category.id, f -> out.add(Xtream.item(kind, f)));
+                x.each("&action=get_live_streams&category_id=" + category.id,
+                        f -> out.add(Xtream.item(Item.LIVE, f)));
                 return out;
             }, out -> {
-                items.items.clear();
-                items.items.addAll(out);
-                shown.set(out);
+                current.addAll(out);
+                channels.set(out);
                 if (out.isEmpty()) status.setText("Nada nesta categoria.");
             });
         });
-        RecyclerView names = list(new LinearLayoutManager(this), categories[0]);
-        columns.addView(names,
-                new LinearLayout.LayoutParams(Ui.dp(this, 220), -1));
-        RecyclerView grid = list(live ? new LinearLayoutManager(this) : new GridLayoutManager(this, 5), shown);
-        grid.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
-        if (!live) {
-            grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-                int span = Math.max(3, (r - l - Ui.dp(this, 20)) / Ui.dp(this, 130));
-                GridLayoutManager g = (GridLayoutManager) grid.getLayoutManager();
-                if (g.getSpanCount() != span) g.setSpanCount(span);
-            });
-        }
-        columns.addView(grid, new LinearLayout.LayoutParams(0, -1, 1));
+        RecyclerView left = list(new LinearLayoutManager(this), names[0]);
+        columns.addView(left, new LinearLayout.LayoutParams(Ui.dp(this, 220), -1));
+        columns.addView(list(new LinearLayoutManager(this), channels), new LinearLayout.LayoutParams(0, -1, 1));
         content.addView(columns);
-
-        load(() -> {
-            List<Item> out = new ArrayList<>();
-            x.each("&action=get_" + type + "_categories", f -> {
-                Item c = new Item();
-                c.id = String.valueOf(f.get("category_id"));
-                c.name = String.valueOf(f.get("category_name"));
-                out.add(c);
-            });
-            return out;
-        }, out -> {
-            categories[0].set(out);
-            // leva o controle direto para a primeira categoria
-            names.post(() -> {
-                if (currentTab.hasFocus() && names.getChildCount() > 0) names.getChildAt(0).requestFocus();
-            });
+        load(() -> categories("live"), out -> {
+            names[0].set(out);
+            focusFirst(left);
         });
     }
 
@@ -273,19 +289,28 @@ public class BrowseActivity extends Activity {
     private void search() {
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
-        EditText input = Ui.input(this, "Nome do filme, série ou canal", InputType.TYPE_CLASS_TEXT);
-        input.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        EditText input = Ui.input(this, "OK para digitar o nome", InputType.TYPE_CLASS_TEXT);
+        input.setImeOptions(EditorInfo.IME_ACTION_SEARCH | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        // o teclado só abre quando a pessoa aperta OK no campo
+        input.setShowSoftInputOnFocus(false);
+        InputMethodManager keyboard = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        input.setOnClickListener(v -> keyboard.showSoftInput(input, 0));
         column.addView(input, -1, -2);
         LinearLayout results = new LinearLayout(this);
         results.setOrientation(LinearLayout.VERTICAL);
         ScrollView scroll = new ScrollView(this);
+        scroll.setFocusable(false);
         scroll.addView(results);
         column.addView(scroll);
         content.addView(column);
         input.setOnEditorActionListener((v, action, event) -> {
             if (event != null && event.getAction() != android.view.KeyEvent.ACTION_DOWN) return true;
+            keyboard.hideSoftInputFromWindow(input.getWindowToken(), 0);
             String q = input.getText().toString().trim().toLowerCase(Locale.ROOT);
-            if (q.length() < 2) return true;
+            if (q.length() < 2) {
+                status.setText("Digite pelo menos 2 letras.");
+                return true;
+            }
             results.removeAllViews();
             load(() -> {
                 List<List<Item>> found = new ArrayList<>();
@@ -305,10 +330,11 @@ public class BrowseActivity extends Activity {
                 row(results, "Séries", found.get(1));
                 row(results, "Canais", found.get(2));
                 if (results.getChildCount() == 0) status.setText("Nada encontrado.");
+                else results.postDelayed(() -> results.getChildAt(1).requestFocus(), 100);
             });
             return true;
         });
-        input.requestFocus();
+        currentTab.requestFocus();
     }
 
     // ---------- Navegação ----------
@@ -335,6 +361,12 @@ public class BrowseActivity extends Activity {
         if (content.hasFocus()) currentTab.requestFocus();
         else if (!tab.equals("Início")) { open("Início", tabs.get(0)); tabs.get(0).requestFocus(); }
         else super.onBackPressed();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (shelves != null) shelves.close();
+        super.onDestroy();
     }
 
     private void logout() {
