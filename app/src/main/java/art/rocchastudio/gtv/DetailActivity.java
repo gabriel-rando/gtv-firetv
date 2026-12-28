@@ -89,6 +89,7 @@ public class DetailActivity extends Activity {
         column.addView(list, new LinearLayout.LayoutParams(-1, 0, 1));
         row.addView(column, new LinearLayout.LayoutParams(0, -1, 1));
         root.addView(row);
+        root.setBackgroundColor(0xFF060912);
         setContentView(root);
         refreshButtons();
         loadInfo();

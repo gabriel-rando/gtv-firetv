@@ -56,6 +56,7 @@ public class LoginActivity extends Activity {
         center.addView(box, Ui.dp(this, 560), -2);
         ScrollView scroll = new ScrollView(this);
         scroll.addView(center);
+        scroll.setBackgroundColor(0xFF060912);
         setContentView(scroll);
 
         connect.setOnClickListener(v -> {

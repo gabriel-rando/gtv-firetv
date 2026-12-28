@@ -29,6 +29,7 @@ final class Cards extends RecyclerView.Adapter<Cards.Holder> {
     private final Click click;
     final List<Item> items = new ArrayList<>();
     String selected = "";
+    boolean loop;              // no fim da lista, volta ao começo
 
     Cards(Style style, Click click) {
         this.style = style;
@@ -44,7 +45,9 @@ final class Cards extends RecyclerView.Adapter<Cards.Holder> {
         notifyDataSetChanged();
     }
 
-    @Override public int getItemCount() { return items.size(); }
+    @Override public int getItemCount() {
+        return loop && items.size() >= 12 ? items.size() * 1000 : items.size();
+    }
 
     @Override
     public Holder onCreateViewHolder(ViewGroup parent, int type) {
@@ -97,7 +100,7 @@ final class Cards extends RecyclerView.Adapter<Cards.Holder> {
 
     @Override
     public void onBindViewHolder(Holder h, int position) {
-        Item item = items.get(position);
+        Item item = items.get(position % items.size());
         h.title.setText(item.kind.equals(Item.EPISODE) && style == Style.POSTER
                 ? item.seriesName + " T" + item.season + " E" + item.number : item.name);
         if (h.image != null) Ui.image(h.image, item.image);
@@ -107,7 +110,7 @@ final class Cards extends RecyclerView.Adapter<Cards.Holder> {
         h.itemView.setSelected(style == Style.CATEGORY && item.id.equals(selected));
         h.itemView.setOnClickListener(v -> {
             int now = h.getBindingAdapterPosition();
-            if (now >= 0) click.on(items.get(now), now);
+            if (now >= 0) click.on(items.get(now % items.size()), now % items.size());
         });
     }
 }

@@ -68,6 +68,8 @@ public class BrowseActivity extends Activity {
         root.addView(status);
         content = new FrameLayout(this);
         root.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
+        root.setBackgroundColor(0xFF060912);
+        content.setBackgroundColor(0xFF060912);
         setContentView(root);
         open("Início", tabs.get(0));
         tabs.get(0).requestFocus();
@@ -188,6 +190,7 @@ public class BrowseActivity extends Activity {
         heading.setTypeface(null, android.graphics.Typeface.BOLD);
         into.addView(heading);
         Cards cards = new Cards(Cards.Style.POSTER, (item, pos) -> details(item));
+        cards.loop = !title.equals("Continuar assistindo") && !title.equals("Minha lista");
         cards.set(items);
         RecyclerView list = list(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false), cards);
         list.setPadding(Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10));
@@ -212,6 +215,7 @@ public class BrowseActivity extends Activity {
         Cards items = new Cards(Cards.Style.CHANNEL, null);
         Cards shown = new Cards(live ? Cards.Style.CHANNEL : Cards.Style.POSTER,
                 (item, pos) -> { if (live) play(items.items, pos); else details(item); });
+        shown.loop = true;
         Cards[] categories = new Cards[1];
         categories[0] = new Cards(Cards.Style.CATEGORY, (category, pos) -> {
             categories[0].selected = category.id;

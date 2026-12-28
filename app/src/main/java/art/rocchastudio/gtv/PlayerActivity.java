@@ -74,6 +74,7 @@ public class PlayerActivity extends Activity {
         FrameLayout.LayoutParams corner = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
         corner.setMargins(0, 0, Ui.dp(this, 36), Ui.dp(this, 36));
         root.addView(next, corner);
+        root.setBackgroundColor(0xFF000000);
         setContentView(root);
         view.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener)
                 visibility -> title.setVisibility(visibility));
