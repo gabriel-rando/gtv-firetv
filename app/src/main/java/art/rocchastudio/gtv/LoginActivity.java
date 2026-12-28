@@ -24,7 +24,8 @@ public class LoginActivity extends Activity {
 
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(0, Ui.dp(this, 27), 0, Ui.dp(this, 27));
+        box.setPadding(Ui.dp(this, 32), Ui.dp(this, 16), Ui.dp(this, 32), Ui.dp(this, 16));
+        box.setBackgroundResource(R.drawable.panel);
 
         EditText server = Ui.input(this, "",
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
@@ -40,7 +41,15 @@ public class LoginActivity extends Activity {
         Button connect = Ui.button(this, "Conectar conta");
         TextView status = Ui.text(this, "", 16);
 
-        box.addView(Ui.text(this, "Randotv  •  Conecte sua conta", 26));
+        TextView logo = Ui.text(this, "", 34);
+        logo.setText(Ui.brand());
+        logo.setTypeface(null, android.graphics.Typeface.BOLD);
+        logo.setGravity(Gravity.CENTER);
+        box.addView(logo, -1, -2);
+        TextView hint = Ui.text(this, "Conecte sua conta", 15);
+        hint.setGravity(Gravity.CENTER);
+        hint.setTextColor(0xFFB9C9E4);
+        box.addView(hint, -1, -2);
         box.addView(Ui.text(this, "Servidor (endereço completo do provedor)", 14));
         box.addView(server, -1, -2);
         box.addView(Ui.text(this, "Usuário", 14));
@@ -52,11 +61,13 @@ public class LoginActivity extends Activity {
         box.addView(connect, gap);
         box.addView(status);
         LinearLayout center = new LinearLayout(this);
-        center.setGravity(Gravity.CENTER_HORIZONTAL);
+        center.setGravity(Gravity.CENTER);
+        center.setPadding(0, Ui.dp(this, 20), 0, Ui.dp(this, 20));
         center.addView(box, Ui.dp(this, 560), -2);
         ScrollView scroll = new ScrollView(this);
         scroll.addView(center);
-        scroll.setBackgroundColor(0xFF060912);
+        scroll.setBackgroundResource(R.drawable.screen);
+        scroll.setFillViewport(true);
         setContentView(scroll);
 
         connect.setOnClickListener(v -> {

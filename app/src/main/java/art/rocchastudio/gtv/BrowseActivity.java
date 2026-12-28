@@ -12,6 +12,8 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -47,12 +49,20 @@ public class BrowseActivity extends Activity {
 
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        TextView brand = Ui.text(this, "Randotv", 24);
-        brand.setTextColor(0xFF2D9CFF);
+        TextView brand = Ui.text(this, "", 26);
+        brand.setText(Ui.brand());
         brand.setTypeface(null, android.graphics.Typeface.BOLD);
         bar.addView(brand);
-        for (String name : new String[] {"Início", "Canais", "Filmes", "Séries", "Buscar"}) {
+        String[] labels = {"Início", "Canais", "Filmes", "Séries", "Buscar"};
+        int[] icons = {R.drawable.ic_home, R.drawable.ic_tv, R.drawable.ic_movie, R.drawable.ic_series,
+                R.drawable.ic_search};
+        for (int n = 0; n < labels.length; n++) {
+            String name = labels[n];
             Button b = Ui.button(this, name);
+            b.setBackgroundResource(R.drawable.tab);
+            b.setCompoundDrawablesWithIntrinsicBounds(icons[n], 0, 0, 0);
+            b.setCompoundDrawablePadding(Ui.dp(this, 6));
+            b.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 16), 0);
             b.setOnClickListener(v -> open(name, b));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
             lp.leftMargin = Ui.dp(this, 8);
@@ -66,11 +76,24 @@ public class BrowseActivity extends Activity {
         root.addView(bar);
 
         status = Ui.text(this, "", 14);
-        root.addView(status);
+        LinearLayout line = new LinearLayout(this);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        ProgressBar spinner = new ProgressBar(this, null, android.R.attr.progressBarStyleSmall);
+        spinner.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(0xFF2DB4FF));
+        spinner.setVisibility(View.GONE);
+        status.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {
+                spinner.setVisibility(s.toString().startsWith("Carregando") ? View.VISIBLE : View.GONE);
+            }
+            @Override public void afterTextChanged(android.text.Editable s) {}
+        });
+        line.addView(spinner);
+        line.addView(status);
+        root.addView(line);
         content = new FrameLayout(this);
         root.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
-        root.setBackgroundColor(0xFF060912);
-        content.setBackgroundColor(0xFF060912);
+        root.setBackgroundResource(R.drawable.screen);
         setContentView(root);
         open("Início", tabs.get(0));
         tabs.get(0).requestFocus();
@@ -129,6 +152,8 @@ public class BrowseActivity extends Activity {
     private void home() {
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
+        FrameLayout hero = new FrameLayout(this);
+        column.addView(hero, -1, -2);
         mine = new LinearLayout(this);
         mine.setOrientation(LinearLayout.VERTICAL);
         column.addView(mine);
@@ -142,7 +167,7 @@ public class BrowseActivity extends Activity {
         content.addView(scroll);
         fillMine();
 
-        if (recentMovies != null) { fillCatalog(catalog); return; }
+        if (recentMovies != null) { fillHero(hero); fillCatalog(catalog); return; }
         load(() -> {
             PriorityQueue<Item> recent = queue(Comparator.comparingLong(i -> i.added));
             PriorityQueue<Item> top = queue(Comparator.comparingDouble(i -> i.rating));
@@ -157,7 +182,7 @@ public class BrowseActivity extends Activity {
             topMovies = sorted(top);
             recentSeries = sorted(series);
             return Boolean.TRUE;
-        }, ok -> fillCatalog(catalog));
+        }, ok -> { fillHero(hero); fillCatalog(catalog); });
     }
 
     private static PriorityQueue<Item> queue(Comparator<Item> order) {
@@ -183,6 +208,72 @@ public class BrowseActivity extends Activity {
         if (hadFocus && currentTab != null) currentTab.requestFocus();
     }
 
+    /** Filme em destaque: imagem grande, sinopse e botões. */
+    private void fillHero(FrameLayout hero) {
+        List<Item> source = topMovies.isEmpty() ? recentMovies : topMovies;
+        if (source.isEmpty()) return;
+        Item item = source.get((int) (System.currentTimeMillis() / 86400000L % source.size()));
+
+        hero.setBackgroundResource(R.drawable.panel);
+        ImageView art = new ImageView(this);
+        art.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        hero.addView(art, new FrameLayout.LayoutParams(Ui.dp(this, 520), Ui.dp(this, 236), Gravity.END));
+        Ui.cover(art, item.image);
+        View shade = new View(this);
+        shade.setBackgroundResource(R.drawable.scrim);
+        hero.addView(shade, -1, Ui.dp(this, 236));
+
+        LinearLayout text = new LinearLayout(this);
+        text.setOrientation(LinearLayout.VERTICAL);
+        text.setGravity(Gravity.CENTER_VERTICAL);
+        text.setPadding(Ui.dp(this, 20), 0, 0, 0);
+        TextView tag = Ui.text(this, "EM DESTAQUE", 12);
+        tag.setTextColor(0xFF7FD4FF);
+        tag.setLetterSpacing(0.2f);
+        text.addView(tag);
+        TextView title = Ui.text(this, item.name, 28);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        title.setMaxLines(2);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        text.addView(title);
+        TextView plot = Ui.text(this, "", 13);
+        plot.setTextColor(0xFFB9C9E4);
+        plot.setMaxLines(3);
+        plot.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        text.addView(plot);
+        LinearLayout actions = new LinearLayout(this);
+        actions.setPadding(Ui.dp(this, 8), Ui.dp(this, 8), 0, 0);
+        Button watch = Ui.button(this, "▶  Assistir");
+        watch.setOnClickListener(v -> startActivity(new Intent(this, DetailActivity.class)
+                .putExtra("item", item.toJson()).putExtra("autoplay", true)));
+        Button more = Ui.button(this, "Mais informações");
+        more.setOnClickListener(v -> details(item));
+        actions.addView(watch);
+        LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(-2, -2);
+        gap.leftMargin = Ui.dp(this, 10);
+        actions.addView(more, gap);
+        text.addView(actions);
+        hero.addView(text, Ui.dp(this, 470), Ui.dp(this, 236));
+
+        new Thread(() -> {
+            try {
+                org.json.JSONObject info = new org.json.JSONObject(
+                        Xtream.get(x.api("&action=get_vod_info&vod_id=" + item.id))).optJSONObject("info");
+                if (info == null) return;
+                String about = info.optString("plot", info.optString("description"));
+                org.json.JSONArray back = info.optJSONArray("backdrop_path");
+                String picture = back != null && back.length() > 0 ? back.optString(0) : "";
+                runOnUiThread(() -> {
+                    if (isDestroyed()) return;
+                    plot.setText(about.equals("null") ? "" : about);
+                    if (!picture.isEmpty()) Ui.cover(art, picture);
+                });
+            } catch (Exception | OutOfMemoryError e) {
+                android.util.Log.w("GTV", e);
+            }
+        }).start();
+    }
+
     private void fillCatalog(LinearLayout into) {
         row(into, "Filmes adicionados recentemente", recentMovies);
         row(into, "Top 10 • mais bem avaliados", topMovies);
@@ -191,11 +282,11 @@ public class BrowseActivity extends Activity {
 
     private void row(LinearLayout into, String title, List<Item> items) {
         if (items.isEmpty()) return;
-        TextView heading = Ui.text(this, title, 20);
-        heading.setTypeface(null, android.graphics.Typeface.BOLD);
+        TextView heading = Ui.heading(this, title);
         into.addView(heading);
         Cards cards = new Cards(Cards.Style.POSTER, (item, pos) -> details(item));
         cards.loop = !title.equals("Continuar assistindo") && !title.equals("Minha lista");
+        cards.ranked = title.startsWith("Top 10");
         cards.set(items);
         RecyclerView list = list(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false), cards);
         list.setPadding(Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10));

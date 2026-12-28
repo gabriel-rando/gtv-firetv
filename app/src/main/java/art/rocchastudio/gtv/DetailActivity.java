@@ -50,15 +50,18 @@ public class DetailActivity extends Activity {
         FrameLayout root = new FrameLayout(this);
         backdrop = new ImageView(this);
         backdrop.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        backdrop.setAlpha(0.25f);
+        backdrop.setAlpha(0.45f);
         root.addView(backdrop, -1, -1);
+        android.view.View shade = new android.view.View(this);
+        shade.setBackgroundResource(R.drawable.scrim);
+        root.addView(shade, -1, -1);
 
         LinearLayout row = new LinearLayout(this);
         row.setPadding(Ui.dp(this, 40), Ui.dp(this, 28), Ui.dp(this, 40), Ui.dp(this, 16));
         poster = new ImageView(this);
         poster.setScaleType(ImageView.ScaleType.CENTER_CROP);
         row.addView(poster, Ui.dp(this, 180), Ui.dp(this, 270));
-        Ui.image(poster, item.image);
+        Ui.cover(poster, item.image);
 
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
@@ -90,7 +93,7 @@ public class DetailActivity extends Activity {
         column.addView(list, new LinearLayout.LayoutParams(-1, 0, 1));
         row.addView(column, new LinearLayout.LayoutParams(0, -1, 1));
         root.addView(row);
-        root.setBackgroundColor(0xFF060912);
+        root.setBackgroundResource(R.drawable.screen);
         setContentView(root);
         refreshButtons();
         loadInfo();
@@ -145,12 +148,16 @@ public class DetailActivity extends Activity {
         info.setText(line);
         plot.setText(value(meta, "plot", "description"));
         String cover = value(meta, "movie_image", "cover");
-        if (!cover.isEmpty()) { item.image = cover; Ui.image(poster, cover); }
+        if (!cover.isEmpty()) { item.image = cover; Ui.cover(poster, cover); }
         JSONArray back = meta == null ? null : meta.optJSONArray("backdrop_path");
         Ui.image(backdrop, back != null && back.length() > 0 ? back.optString(0) : item.image);
         JSONObject movie = data.optJSONObject("movie_data");
         if (movie != null) item.ext = movie.optString("container_extension", item.ext);
         if (item.kind.equals(Item.SERIES)) readEpisodes(data);
+        else if (getIntent().getBooleanExtra("autoplay", false)) {
+            getIntent().removeExtra("autoplay");
+            playMovie(false);
+        }
     }
 
     private void readEpisodes(JSONObject data) {

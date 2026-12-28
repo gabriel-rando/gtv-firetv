@@ -63,13 +63,18 @@ public class PlayerActivity extends Activity {
         view.setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS);
         view.setShowSubtitleButton(true);
         root.addView(view);
+        android.view.View bar = view.findViewById(androidx.media3.ui.R.id.exo_progress);
+        if (bar instanceof androidx.media3.ui.DefaultTimeBar) {
+            ((androidx.media3.ui.DefaultTimeBar) bar).setPlayedColor(0xFF2DB4FF);
+            ((androidx.media3.ui.DefaultTimeBar) bar).setScrubberColor(0xFF7FD4FF);
+        }
         title = Ui.text(this, "", 20);
         title.setBackgroundColor(0xB0000000);
         FrameLayout.LayoutParams top = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
         top.setMargins(Ui.dp(this, 36), Ui.dp(this, 24), 0, 0);
         root.addView(title, top);
         next = Ui.text(this, "", 18);
-        next.setBackgroundColor(0xE00A1020);
+        next.setBackgroundResource(R.drawable.panel);
         next.setVisibility(View.GONE);
         FrameLayout.LayoutParams corner = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
         corner.setMargins(0, 0, Ui.dp(this, 36), Ui.dp(this, 36));

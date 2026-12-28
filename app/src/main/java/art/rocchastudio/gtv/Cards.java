@@ -22,6 +22,7 @@ final class Cards extends RecyclerView.Adapter<Cards.Holder> {
         ImageView image;
         TextView title, detail;
         ProgressBar progress;
+        TextView badge;
         Holder(LinearLayout v) { super(v); }
     }
 
@@ -29,6 +30,7 @@ final class Cards extends RecyclerView.Adapter<Cards.Holder> {
     private final Click click;
     final List<Item> items = new ArrayList<>();
     String selected = "";
+    boolean ranked;            // mostra 1, 2, 3... sobre a capa
     boolean loop;              // no fim da lista, volta ao começo
 
     Cards(Style style, Click click) {
@@ -61,12 +63,18 @@ final class Cards extends RecyclerView.Adapter<Cards.Holder> {
         h.title.setEllipsize(TextUtils.TruncateAt.END);
         h.title.setMaxLines(style == Style.CATEGORY || style == Style.POSTER ? 1 : 2);
         h.progress = new ProgressBar(c, null, android.R.attr.progressBarStyleHorizontal);
+        h.progress.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF2DB4FF));
         ViewGroup.MarginLayoutParams lp;
         if (style == Style.POSTER) {
             box.setOrientation(LinearLayout.VERTICAL);
             h.image = new ImageView(c);
             h.image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            box.addView(h.image, -1, Ui.dp(c, 168));
+            android.widget.FrameLayout art = new android.widget.FrameLayout(c);
+            art.addView(h.image, -1, -1);
+            h.badge = Ui.text(c, "", 12);
+            h.badge.setTypeface(null, android.graphics.Typeface.BOLD);
+            art.addView(h.badge, new android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START));
+            box.addView(art, -1, Ui.dp(c, 168));
             box.addView(h.progress, -1, Ui.dp(c, 4));
             box.addView(h.title, -1, -2);
             lp = new RecyclerView.LayoutParams(Ui.dp(c, 120), -2);
@@ -103,7 +111,21 @@ final class Cards extends RecyclerView.Adapter<Cards.Holder> {
         Item item = items.get(position % items.size());
         h.title.setText(item.kind.equals(Item.EPISODE) && style == Style.POSTER
                 ? item.seriesName + " T" + item.season + " E" + item.number : item.name);
-        if (h.image != null) Ui.image(h.image, item.image);
+        if (h.image != null) {
+            if (style == Style.CHANNEL) Ui.image(h.image, item.image);
+            else Ui.cover(h.image, item.image);
+        }
+        if (h.badge != null) {
+            boolean number = ranked;
+            boolean rated = !number && item.rating > 0 && item.rating <= 10;
+            h.badge.setVisibility(number || rated ? android.view.View.VISIBLE : android.view.View.GONE);
+            h.badge.setText(number ? String.valueOf(position % items.size() + 1)
+                    : "★ " + String.format(java.util.Locale.ROOT, "%.1f", item.rating));
+            h.badge.setTextSize(number ? 44 : 11);
+            h.badge.setTextColor(number ? 0xFF7FD4FF : 0xFFFFFFFF);
+            h.badge.setShadowLayer(8, 0, 0, 0xFF000000);
+            h.badge.setBackgroundColor(number ? 0 : 0xB0061430);
+        }
         if (h.detail != null) h.detail.setText(item.plot);
         h.progress.setProgress(item.percent());
         h.progress.setVisibility(item.percent() > 0 ? android.view.View.VISIBLE : android.view.View.INVISIBLE);

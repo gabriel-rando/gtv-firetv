@@ -2,7 +2,6 @@ package art.rocchastudio.gtv;
 
 import android.app.Activity;
 import android.graphics.Rect;
-import android.graphics.Typeface;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
@@ -77,8 +76,7 @@ final class Shelves extends RecyclerView.Adapter<Shelves.Row> {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setLayoutParams(new RecyclerView.LayoutParams(-1, -2));
         Row row = new Row(box);
-        row.title = Ui.text(activity, "", 20);
-        row.title.setTypeface(null, Typeface.BOLD);
+        row.title = Ui.heading(activity, "");
         box.addView(row.title);
         row.cards = new Cards(Cards.Style.POSTER, (item, pos) -> {
             if (!item.id.isEmpty()) click.on(item, pos);

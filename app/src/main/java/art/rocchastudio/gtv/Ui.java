@@ -5,6 +5,8 @@ import android.graphics.drawable.ColorDrawable;
 import android.view.View;
 import android.widget.ImageView;
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.bitmap.CenterCrop;
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -67,5 +69,29 @@ final class Ui {
     static void image(ImageView view, String url) {
         Glide.with(view).load(url == null || url.isEmpty() ? null : url)
                 .placeholder(new ColorDrawable(0xFF121A2E)).into(view);
+    }
+
+    static android.text.SpannableString brand() {
+        android.text.SpannableString s = new android.text.SpannableString("Randotv");
+        s.setSpan(new android.text.style.ForegroundColorSpan(0xFF2DB4FF), 5, 7, 0);
+        return s;
+    }
+
+    /** Título de fileira com um traço azul ao lado. */
+    static TextView heading(Context c, String s) {
+        TextView t = text(c, s, 19);
+        t.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD));
+        android.graphics.drawable.Drawable bar = c.getDrawable(R.drawable.accent);
+        bar.setBounds(0, 0, dp(c, 5), dp(c, 20));
+        t.setCompoundDrawables(bar, null, null, null);
+        t.setCompoundDrawablePadding(dp(c, 10));
+        return t;
+    }
+
+    /** Imagem com cantos arredondados. */
+    static void cover(ImageView view, String url) {
+        Glide.with(view).load(url == null || url.isEmpty() ? null : url)
+                .placeholder(new ColorDrawable(0xFF12264A))
+                .transform(new CenterCrop(), new RoundedCorners(dp(view.getContext(), 8))).into(view);
     }
 }
