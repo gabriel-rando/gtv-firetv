@@ -41,6 +41,14 @@ tecla ENTER
 foto 14-resultados 6
 tecla BACK BACK
 foto 15-voltou-inicio 3
+adb shell am force-stop $PKG
+sleep 2
+adb shell screenrecord --time-limit 7 /sdcard/a.mp4 &
+sleep 1
+adb shell am start -n $PKG/.SplashActivity
+sleep 9
+adb pull /sdcard/a.mp4 a.mp4
+ffmpeg -loglevel error -i a.mp4 -vf "fps=3,scale=480:-1,tile=4x6" -frames:v 1 fotos/zz-abertura.png
 adb logcat -d | grep -E "AndroidRuntime|GTV" > fotos/erros.txt
 cp servidor.log fotos/
 true
