@@ -6,8 +6,8 @@ android {
         applicationId "art.rocchastudio.gtv"
         minSdk 25
         targetSdk 28
-        versionCode 6
-        versionName "2.3"
+        versionCode 7
+        versionName "2.4"
     }
     signingConfigs {
         debug {

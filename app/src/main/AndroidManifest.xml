@@ -10,7 +10,8 @@
         android:allowBackup="false"
         android:usesCleartextTraffic="true"
         android:theme="@style/App">
-        <activity android:name=".LoginActivity" android:exported="true">
+        <activity android:name=".LoginActivity" android:exported="true"
+            android:banner="@drawable/banner" android:icon="@drawable/banner">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

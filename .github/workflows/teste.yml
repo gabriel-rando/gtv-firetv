@@ -1,5 +1,7 @@
 name: Testar no Android virtual
 on: [workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   teste:
     runs-on: ubuntu-latest
@@ -23,3 +25,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: fotos, path: fotos }
+      - name: Guardar as fotos num ramo
+        if: always()
+        run: |
+          cd fotos
+          git init -q -b fotos
+          git add -A
+          git -c user.name=teste -c user.email=teste@localhost commit -qm fotos
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" fotos
