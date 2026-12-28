@@ -133,6 +133,7 @@ public class BrowseActivity extends Activity {
         column.addView(catalog);
         ScrollView scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
+        scroll.setFocusable(false);
         scroll.addView(column);
         content.addView(scroll);
         fillMine();
@@ -203,6 +204,7 @@ public class BrowseActivity extends Activity {
         r.setAdapter(cards);
         r.setItemAnimator(null);
         r.setClipToPadding(false);
+        r.setFocusable(false);
         return r;
     }
 
@@ -233,7 +235,8 @@ public class BrowseActivity extends Activity {
                 if (out.isEmpty()) status.setText("Nada nesta categoria.");
             });
         });
-        columns.addView(list(new LinearLayoutManager(this), categories[0]),
+        RecyclerView names = list(new LinearLayoutManager(this), categories[0]);
+        columns.addView(names,
                 new LinearLayout.LayoutParams(Ui.dp(this, 220), -1));
         RecyclerView grid = list(live ? new LinearLayoutManager(this) : new GridLayoutManager(this, 5), shown);
         grid.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
@@ -256,7 +259,13 @@ public class BrowseActivity extends Activity {
                 out.add(c);
             });
             return out;
-        }, categories[0]::set);
+        }, out -> {
+            categories[0].set(out);
+            // leva o controle direto para a primeira categoria
+            names.post(() -> {
+                if (currentTab.hasFocus() && names.getChildCount() > 0) names.getChildAt(0).requestFocus();
+            });
+        });
     }
 
     // ---------- Buscar ----------

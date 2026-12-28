@@ -17,7 +17,7 @@ def api(q):
     if not action:
         return {"user_info": {"auth": 1}}
     if action.endswith("categories"):
-        return [{"category_id": str(i), "category_name": f"Categoria | Nome comprido {i}"} for i in range(1, 15)]
+        return [{"category_id": str(i), "category_name": f"{i} Categoria de teste"} for i in range(1, 15)]
     if action in ("get_vod_streams", "get_live_streams"):
         return [{"stream_id": i, "name": f"Titulo {i}", "stream_icon": f"{BASE}/img/{i}.png",
                  "rating": str(i % 10), "added": str(1000 + i), "container_extension": "mp4"} for i in range(1, 33)]

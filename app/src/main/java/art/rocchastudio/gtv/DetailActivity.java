@@ -86,6 +86,7 @@ public class DetailActivity extends Activity {
         list.setLayoutManager(new LinearLayoutManager(this));
         list.setAdapter(episodes);
         list.setItemAnimator(null);
+        list.setFocusable(false);
         column.addView(list, new LinearLayout.LayoutParams(-1, 0, 1));
         row.addView(column, new LinearLayout.LayoutParams(0, -1, 1));
         root.addView(row);

@@ -11,9 +11,11 @@ adb shell "run-as $PKG mkdir -p shared_prefs"
 adb shell "run-as $PKG sh -c 'cat > shared_prefs/gtv.xml'" < gtv.xml
 adb shell am start -n $PKG/.LoginActivity
 foto 01-inicio 12
+# a primeira tecla só tira o emulador do modo de toque
+tecla DPAD_UP
 tecla DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_CENTER
 foto 02-series-categorias 4
-tecla DPAD_DOWN DPAD_CENTER
+tecla DPAD_CENTER
 foto 03-series-capas 4
 tecla DPAD_RIGHT DPAD_CENTER
 foto 04-detalhes 5
@@ -27,9 +29,9 @@ foto 08-voltou 3
 adb shell am force-stop $PKG
 adb shell am start -n $PKG/.LoginActivity
 foto 09-continuar 10
-tecla DPAD_RIGHT DPAD_RIGHT DPAD_CENTER
+tecla DPAD_UP DPAD_RIGHT DPAD_RIGHT DPAD_CENTER
 sleep 3
-tecla DPAD_DOWN DPAD_CENTER
+tecla DPAD_CENTER
 sleep 3
 tecla DPAD_RIGHT
 for i in $(seq 1 14); do tecla DPAD_DOWN; done
