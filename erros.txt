@@ -1,0 +1,123 @@
+12-28 18:29:26.793  1690  1690 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-28 18:29:26.875  1691  1691 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-28 18:29:31.794  1867  1867 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-28 18:29:31.806  1868  1868 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-28 18:29:33.960  2094  2094 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 18:29:33.979  2122  2122 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 18:29:37.720  2826  2826 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:29:37.783  2826  2826 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:29:38.449  2826  2826 D AndroidRuntime: Shutting down VM
+12-28 18:29:52.888  3149  3149 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:29:52.918  3149  3149 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:29:52.923  3149  3149 D AndroidRuntime: Shutting down VM
+12-28 18:29:53.690  3159  3159 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:29:53.721  3159  3159 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:29:53.727  3159  3159 D AndroidRuntime: Shutting down VM
+12-28 18:29:54.495  3171  3171 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:29:54.526  3171  3171 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:29:54.532  3171  3171 D AndroidRuntime: Shutting down VM
+12-28 18:29:55.302  3181  3181 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:29:55.334  3181  3181 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:29:55.339  3181  3181 D AndroidRuntime: Shutting down VM
+12-28 18:29:56.108  3191  3191 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:29:56.139  3191  3191 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:29:56.150  3191  3191 D AndroidRuntime: Shutting down VM
+12-28 18:30:03.068  3209  3209 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:30:03.099  3209  3209 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:30:03.109  3209  3209 D AndroidRuntime: Shutting down VM
+12-28 18:30:09.031  3243  3243 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:30:09.062  3243  3243 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:30:09.077  3243  3243 D AndroidRuntime: Shutting down VM
+12-28 18:30:55.711  4249  4249 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:30:55.794  4249  4249 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:30:55.801  4249  4249 D AndroidRuntime: Shutting down VM
+12-28 18:30:56.593  4277  4277 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:30:56.623  4277  4277 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:30:56.627  4277  4277 D AndroidRuntime: Shutting down VM
+12-28 18:31:10.738  4346  4346 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:10.767  4346  4346 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:10.772  4346  4346 D AndroidRuntime: Shutting down VM
+12-28 18:31:11.532  4356  4356 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:11.562  4356  4356 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:11.567  4356  4356 D AndroidRuntime: Shutting down VM
+12-28 18:31:12.333  4366  4366 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:12.365  4366  4366 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:12.371  4366  4366 D AndroidRuntime: Shutting down VM
+12-28 18:31:13.134  4376  4376 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:13.167  4376  4376 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:13.177  4376  4376 D AndroidRuntime: Shutting down VM
+12-28 18:31:20.113  4395  4395 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:20.144  4395  4395 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:20.149  4395  4395 D AndroidRuntime: Shutting down VM
+12-28 18:31:20.941  4406  4406 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:20.974  4406  4406 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:20.980  4406  4406 D AndroidRuntime: Shutting down VM
+12-28 18:31:21.743  4416  4416 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:21.776  4416  4416 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:21.782  4416  4416 D AndroidRuntime: Shutting down VM
+12-28 18:31:22.558  4426  4426 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:22.589  4426  4426 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:22.595  4426  4426 D AndroidRuntime: Shutting down VM
+12-28 18:31:23.357  4436  4436 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:23.389  4436  4436 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:23.394  4436  4436 D AndroidRuntime: Shutting down VM
+12-28 18:31:24.158  4446  4446 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:24.190  4446  4446 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:24.195  4446  4446 D AndroidRuntime: Shutting down VM
+12-28 18:31:24.958  4456  4456 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:24.991  4456  4456 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:24.995  4456  4456 D AndroidRuntime: Shutting down VM
+12-28 18:31:25.774  4466  4466 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:25.806  4466  4466 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:25.817  4466  4466 D AndroidRuntime: Shutting down VM
+12-28 18:31:26.594  4476  4476 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:26.626  4476  4476 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:26.631  4476  4476 D AndroidRuntime: Shutting down VM
+12-28 18:31:27.413  4486  4486 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:27.445  4486  4486 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:27.449  4486  4486 D AndroidRuntime: Shutting down VM
+12-28 18:31:28.213  4496  4496 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:28.244  4496  4496 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:28.249  4496  4496 D AndroidRuntime: Shutting down VM
+12-28 18:31:29.027  4506  4506 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:29.059  4506  4506 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:29.064  4506  4506 D AndroidRuntime: Shutting down VM
+12-28 18:31:29.826  4516  4516 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:29.859  4516  4516 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:29.864  4516  4516 D AndroidRuntime: Shutting down VM
+12-28 18:31:30.640  4526  4526 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:30.671  4526  4526 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:30.677  4526  4526 D AndroidRuntime: Shutting down VM
+12-28 18:31:31.461  4536  4536 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:31.492  4536  4536 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:31.496  4536  4536 D AndroidRuntime: Shutting down VM
+12-28 18:31:37.400  4550  4550 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:37.431  4550  4550 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:37.434  4550  4550 D AndroidRuntime: Shutting down VM
+12-28 18:31:38.203  4560  4560 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:38.234  4560  4560 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:38.239  4560  4560 D AndroidRuntime: Shutting down VM
+12-28 18:31:39.002  4570  4570 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:39.034  4570  4570 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:39.040  4570  4570 D AndroidRuntime: Shutting down VM
+12-28 18:31:39.808  4580  4580 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:39.839  4580  4580 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:39.851  4580  4580 D AndroidRuntime: Shutting down VM
+12-28 18:31:43.771  4596  4596 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:43.802  4596  4596 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:43.808  4596  4596 D AndroidRuntime: Shutting down VM
+12-28 18:31:44.571  4607  4607 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:44.602  4607  4607 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:44.612  4607  4607 D AndroidRuntime: Shutting down VM
+12-28 18:31:49.557  4625  4625 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:49.587  4625  4625 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:49.770  4625  4625 D AndroidRuntime: Shutting down VM
+12-28 18:31:49.860  4635  4635 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:49.892  4635  4635 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:49.902  4635  4635 D AndroidRuntime: Shutting down VM
+12-28 18:31:56.812  4651  4651 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:56.843  4651  4651 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:56.846  4651  4651 D AndroidRuntime: Shutting down VM
+12-28 18:31:57.608  4661  4661 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 18:31:57.638  4661  4661 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-28 18:31:57.651  4661  4661 D AndroidRuntime: Shutting down VM
