@@ -10,13 +10,14 @@
         android:allowBackup="false"
         android:usesCleartextTraffic="true"
         android:theme="@style/App">
-        <activity android:name=".LoginActivity" android:exported="true"
+        <activity android:name=".SplashActivity" android:exported="true"
             android:banner="@drawable/banner" android:icon="@drawable/icon">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".LoginActivity" />
         <activity android:name=".BrowseActivity" />
         <activity android:name=".DetailActivity" />
         <activity android:name=".PlayerActivity"

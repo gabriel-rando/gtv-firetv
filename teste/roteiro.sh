@@ -9,7 +9,8 @@ adb install -r gtv.apk
 echo "<map><string name=\"server\">http://10.0.2.2:8000</string><string name=\"user\">u</string><string name=\"pass\">p</string></map>" > gtv.xml
 adb shell "run-as $PKG mkdir -p shared_prefs"
 adb shell "run-as $PKG sh -c 'cat > shared_prefs/gtv.xml'" < gtv.xml
-adb shell am start -n $PKG/.LoginActivity
+adb shell am start -n $PKG/.SplashActivity
+foto 00-abertura 1.6
 foto 01-inicio 12
 # a primeira tecla só tira o emulador do modo de toque
 tecla DPAD_UP
@@ -25,7 +26,7 @@ foto 07-depois 1
 tecla BACK BACK
 foto 08-voltou 3
 adb shell am force-stop $PKG
-adb shell am start -n $PKG/.LoginActivity
+adb shell am start -n $PKG/.SplashActivity
 foto 09-continuar 10
 tecla DPAD_UP DPAD_RIGHT DPAD_RIGHT DPAD_CENTER
 foto 10-fileiras 6
